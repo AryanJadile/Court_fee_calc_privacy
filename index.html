@@ -1,0 +1,251 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Court Fee Calculator - Legal Documents</title>
+    <!-- Google Fonts: Inter -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <!-- Marked JS for Markdown Parsing -->
+    <script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
+    <style>
+        :root {
+            --primary: #673AB7;
+            --primary-light: #ece7f7;
+            --text-main: #1f2937;
+            --text-muted: #4b5563;
+            --bg: #f9fafb;
+            --card-bg: #ffffff;
+            --border: #e5e7eb;
+        }
+
+        @media (prefers-color-scheme: dark) {
+            :root {
+                --primary: #9789FD;
+                --primary-light: #201a30;
+                --text-main: #f3f4f6;
+                --text-muted: #9ca3af;
+                --bg: #0b0f19;
+                --card-bg: #111827;
+                --border: #374151;
+            }
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+            background-color: var(--bg);
+            color: var(--text-main);
+            line-height: 1.6;
+            padding: 2rem 1rem;
+        }
+
+        .container {
+            max-width: 800px;
+            margin: 0 auto;
+        }
+
+        header {
+            text-align: center;
+            margin-bottom: 2rem;
+        }
+
+        h1 {
+            font-size: 2rem;
+            font-weight: 700;
+            margin-bottom: 0.5rem;
+            color: var(--text-main);
+        }
+
+        .subtitle {
+            color: var(--text-muted);
+            font-size: 1rem;
+        }
+
+        .tabs {
+            display: flex;
+            justify-content: center;
+            gap: 1rem;
+            margin-bottom: 2rem;
+            border-bottom: 1px solid var(--border);
+            padding-bottom: 1rem;
+        }
+
+        .tab-btn {
+            background: none;
+            border: none;
+            font-family: inherit;
+            font-size: 1rem;
+            font-weight: 600;
+            color: var(--text-muted);
+            padding: 0.5rem 1.5rem;
+            cursor: pointer;
+            border-radius: 8px;
+            transition: all 0.2s ease;
+        }
+
+        .tab-btn:hover {
+            color: var(--primary);
+            background-color: var(--primary-light);
+        }
+
+        .tab-btn.active {
+            color: var(--primary);
+            background-color: var(--primary-light);
+        }
+
+        .card {
+            background-color: var(--card-bg);
+            border: 1px solid var(--border);
+            border-radius: 16px;
+            padding: 2.5rem;
+            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.05), 0 2px 4px -1px rgba(0, 0, 0, 0.03);
+            min-height: 300px;
+        }
+
+        /* Markdown Styling inside Card */
+        #content h1 {
+            font-size: 1.75rem;
+            margin-bottom: 1rem;
+            border-bottom: 2px solid var(--border);
+            padding-bottom: 0.5rem;
+        }
+
+        #content h2 {
+            font-size: 1.25rem;
+            margin-top: 2rem;
+            margin-bottom: 0.75rem;
+            font-weight: 600;
+        }
+
+        #content p {
+            margin-bottom: 1rem;
+            color: var(--text-muted);
+        }
+
+        #content ul {
+            margin-left: 1.5rem;
+            margin-bottom: 1rem;
+            color: var(--text-muted);
+        }
+
+        #content li {
+            margin-bottom: 0.5rem;
+        }
+
+        #content strong {
+            color: var(--text-main);
+        }
+
+        footer {
+            text-align: center;
+            margin-top: 3rem;
+            color: var(--text-muted);
+            font-size: 0.875rem;
+        }
+
+        /* Spinner for loading state */
+        .spinner {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 200px;
+        }
+
+        .spinner-icon {
+            border: 4px solid rgba(0, 0, 0, 0.1);
+            width: 36px;
+            height: 36px;
+            border-radius: 50%;
+            border-left-color: var(--primary);
+            animation: spin 1s linear infinite;
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        .error-message {
+            color: #ef4444;
+            text-align: center;
+            padding: 2rem;
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <header>
+        <h1>Court Fee Calculator</h1>
+        <p class="subtitle">Official Privacy Policy & Terms of Service</p>
+    </header>
+
+    <div class="tabs">
+        <button class="tab-btn active" onclick="loadDoc('PrivacyPolicy.md', this)">Privacy Policy</button>
+        <button class="tab-btn" onclick="loadDoc('TermsOfService.md', this)">Terms of Service</button>
+    </div>
+
+    <main class="card">
+        <div id="content">
+            <div class="spinner">
+                <div class="spinner-icon"></div>
+            </div>
+        </div>
+    </main>
+
+    <footer>
+        <p>Developed by Aryan Jadile &copy; 2026</p>
+    </footer>
+</div>
+
+<script>
+    async function loadDoc(fileName, buttonElement) {
+        // Update active tab styling
+        const buttons = document.querySelectorAll('.tab-btn');
+        buttons.forEach(btn => btn.classList.remove('active'));
+        if (buttonElement) {
+            buttonElement.classList.add('active');
+        }
+
+        const contentDiv = document.getElementById('content');
+        contentDiv.innerHTML = `
+            <div class="spinner">
+                <div class="spinner-icon"></div>
+            </div>
+        `;
+
+        try {
+            const response = await fetch(fileName);
+            if (!response.ok) {
+                throw new Error(`Failed to load ${fileName}`);
+            }
+            const markdownText = await response.text();
+            contentDiv.innerHTML = marked.parse(markdownText);
+        } catch (error) {
+            contentDiv.innerHTML = `
+                <div class="error-message">
+                    <h3>Error Loading Document</h3>
+                    <p>We couldn't retrieve the requested file. Please make sure <strong>${fileName}</strong> is present in the repository root directory.</p>
+                </div>
+            `;
+            console.error(error);
+        }
+    }
+
+    // Load Privacy Policy by default on start
+    window.addEventListener('DOMContentLoaded', () => {
+        loadDoc('PrivacyPolicy.md');
+    });
+</script>
+
+</body>
+</html>
+
